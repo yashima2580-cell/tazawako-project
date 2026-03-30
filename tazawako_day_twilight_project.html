@@ -1,0 +1,631 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;600&family=Noto+Sans+JP:wght@300;400;500&display=swap');
+
+  :root {
+    --lake: #1a3a5c;
+    --lake-mid: #0d2a45;
+    --lake-deep: #071a2e;
+    --gold: #d4a853;
+    --gold-light: #f0c96e;
+    --dusk: #c47a4a;
+    --dawn: #5b9abf;
+    --text-main: #e8e0d0;
+    --text-muted: #9ab0c4;
+    --accent-day: #5b9abf;
+    --accent-twi: #d4a853;
+    --card-bg: rgba(13, 42, 69, 0.7);
+    --border: rgba(212, 168, 83, 0.25);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body, .wrap {
+    font-family: 'Noto Sans JP', sans-serif;
+    color: var(--text-main);
+    background: transparent;
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  .wrap { padding: 0; max-width: 900px; margin: 0 auto; }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(160deg, #071a2e 0%, #1a3a5c 40%, #2d1a3a 70%, #1a0d1a 100%);
+    padding: 48px 40px 36px;
+    border-radius: 16px 16px 0 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 40% at 50% 80%, rgba(212,168,83,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-label {
+    font-size: 11px; letter-spacing: 0.25em; color: var(--gold);
+    text-transform: uppercase; margin-bottom: 10px;
+  }
+  .hero-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 28px; font-weight: 300; color: var(--text-main);
+    line-height: 1.4; margin-bottom: 6px;
+  }
+  .hero-sub {
+    font-size: 13px; color: var(--text-muted); margin-bottom: 28px;
+  }
+  .hero-tags { display: flex; gap: 10px; flex-wrap: wrap; }
+  .tag {
+    font-size: 11px; padding: 4px 12px; border-radius: 20px;
+    border: 1px solid; letter-spacing: 0.05em;
+  }
+  .tag-day  { border-color: var(--accent-day); color: var(--accent-day); }
+  .tag-twi  { border-color: var(--accent-twi); color: var(--accent-twi); }
+  .tag-info { border-color: rgba(232,224,208,0.3); color: var(--text-muted); }
+
+  /* ── BUDGET SUMMARY BAR ── */
+  .budget-bar {
+    background: var(--lake-deep);
+    padding: 18px 40px;
+    display: flex; align-items: center; gap: 32px; flex-wrap: wrap;
+    border-bottom: 1px solid var(--border);
+  }
+  .bstat { text-align: center; }
+  .bstat-val { font-size: 22px; font-weight: 500; color: var(--gold-light); line-height: 1.1; }
+  .bstat-lab { font-size: 11px; color: var(--text-muted); margin-top: 2px; letter-spacing: 0.05em; }
+  .bsep { width: 1px; height: 36px; background: var(--border); }
+
+  /* ── TABS ── */
+  .tabs { display: flex; border-bottom: 1px solid var(--border); background: var(--lake-deep); }
+  .tab {
+    flex: 1; padding: 14px 0; text-align: center; cursor: pointer;
+    font-size: 13px; color: var(--text-muted);
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+  }
+  .tab.active-day  { color: var(--accent-day); border-color: var(--accent-day); }
+  .tab.active-twi  { color: var(--accent-twi); border-color: var(--accent-twi); }
+  .tab:hover       { color: var(--text-main); }
+
+  /* ── PANELS ── */
+  .panel { display: none; padding: 32px 40px; background: var(--lake-mid); }
+  .panel.active { display: block; }
+
+  .section-title {
+    font-family: 'Noto Serif JP', serif; font-size: 16px; font-weight: 300;
+    color: var(--gold-light); margin-bottom: 20px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-title::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+
+  /* ── STATUS ROW ── */
+  .status-row {
+    background: rgba(7,26,46,0.6);
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 16px 20px; margin-bottom: 24px;
+    display: flex; gap: 24px; flex-wrap: wrap;
+  }
+  .status-item { font-size: 13px; }
+  .status-item .s-label { color: var(--text-muted); font-size: 11px; letter-spacing: 0.08em; margin-bottom: 3px; }
+  .status-item .s-val   { color: var(--text-main); }
+  .problem { color: #e07a5f; font-size: 13px; }
+  .goal    { color: #81b29a; font-size: 13px; }
+
+  /* ──施策 CARDS ── */
+  .施策-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 28px; }
+  .施策-card {
+    background: rgba(7,26,46,0.5); border: 1px solid var(--border);
+    border-radius: 10px; padding: 18px;
+    position: relative; overflow: hidden;
+  }
+  .施策-card::before {
+    content: attr(data-num);
+    position: absolute; right: 14px; top: 10px;
+    font-family: 'Noto Serif JP', serif;
+    font-size: 36px; font-weight: 300;
+    opacity: 0.07; color: var(--gold);
+    line-height: 1;
+  }
+  .card-badge {
+    font-size: 10px; letter-spacing: 0.1em;
+    padding: 2px 8px; border-radius: 4px;
+    margin-bottom: 10px; display: inline-block;
+  }
+  .badge-day { background: rgba(91,154,191,0.15); color: var(--accent-day); border: 1px solid rgba(91,154,191,0.3); }
+  .badge-twi { background: rgba(212,168,83,0.15); color: var(--accent-twi); border: 1px solid rgba(212,168,83,0.3); }
+  .card-title { font-size: 13px; font-weight: 500; color: var(--text-main); margin-bottom: 8px; }
+  .card-body  { font-size: 12px; color: var(--text-muted); line-height: 1.7; }
+  .card-budget {
+    margin-top: 12px; padding-top: 10px;
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .budget-pill {
+    font-size: 11px; padding: 3px 10px; border-radius: 10px;
+    background: rgba(212,168,83,0.1);
+    color: var(--gold); border: 1px solid rgba(212,168,83,0.2);
+  }
+
+  /* ── SCHEDULE ── */
+  .sched-wrap { overflow-x: auto; margin-bottom: 24px; }
+  .sched { width: 100%; border-collapse: collapse; min-width: 600px; }
+  .sched th, .sched td {
+    padding: 10px 12px; text-align: center;
+    border: 1px solid rgba(212,168,83,0.12);
+    font-size: 12px;
+  }
+  .sched th { background: rgba(7,26,46,0.8); color: var(--text-muted); font-weight: 400; letter-spacing: 0.05em; }
+  .sched td.row-label { text-align: left; color: var(--text-muted); font-size: 11px; white-space: nowrap; }
+  .bar { height: 18px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 10px; }
+  .bar-day  { background: rgba(91,154,191,0.35); color: var(--accent-day); border: 1px solid rgba(91,154,191,0.4); }
+  .bar-twi  { background: rgba(212,168,83,0.3); color: var(--gold-light); border: 1px solid rgba(212,168,83,0.35); }
+  .bar-sns  { background: rgba(129,178,154,0.25); color: #81b29a; border: 1px solid rgba(129,178,154,0.35); }
+  .bar-rev  { background: rgba(196,122,74,0.25); color: var(--dusk); border: 1px solid rgba(196,122,74,0.35); }
+  .bar-done { background: rgba(232,224,208,0.1); color: var(--text-muted); }
+  .milestone { font-size: 10px; color: var(--gold); }
+
+  /* ── BUDGET BREAKDOWN ── */
+  .budget-breakdown { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+  .b-row { display: flex; align-items: center; gap: 12px; }
+  .b-label { width: 200px; font-size: 12px; color: var(--text-muted); flex-shrink: 0; }
+  .b-bar-wrap { flex: 1; background: rgba(7,26,46,0.5); border-radius: 6px; height: 20px; overflow: hidden; }
+  .b-bar-fill { height: 100%; border-radius: 6px; display: flex; align-items: center; padding-left: 8px; font-size: 10px; transition: width 0.6s ease; }
+  .b-amount { width: 80px; text-align: right; font-size: 12px; color: var(--gold-light); flex-shrink: 0; }
+
+  /* ── EXTRAS ── */
+  .extras-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .extra-card {
+    background: rgba(7,26,46,0.5); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px;
+  }
+  .extra-title { font-size: 13px; font-weight: 500; color: var(--gold-light); margin-bottom: 8px; }
+  .extra-body  { font-size: 12px; color: var(--text-muted); line-height: 1.7; }
+  .bullet { color: var(--gold); margin-right: 4px; }
+
+  /* ── REVENUE IDEAS ── */
+  .rev-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-top: 16px; }
+  .rev-card {
+    background: rgba(196,122,74,0.08); border: 1px solid rgba(196,122,74,0.2);
+    border-radius: 8px; padding: 12px;
+    font-size: 12px; color: var(--text-muted);
+  }
+  .rev-card-title { font-size: 12px; color: var(--dusk); font-weight: 500; margin-bottom: 4px; }
+
+  /* ── FOOTER ── */
+  .footer-bar {
+    background: var(--lake-deep); border-radius: 0 0 16px 16px;
+    padding: 16px 40px;
+    display: flex; justify-content: space-between; align-items: center;
+    border-top: 1px solid var(--border);
+  }
+  .footer-note { font-size: 11px; color: var(--text-muted); }
+  .footer-badge {
+    font-size: 11px; padding: 4px 14px; border-radius: 10px;
+    background: rgba(212,168,83,0.12); color: var(--gold);
+    border: 1px solid rgba(212,168,83,0.25);
+  }
+
+  @media (max-width: 600px) {
+    .hero, .panel, .budget-bar, .footer-bar { padding-left: 20px; padding-right: 20px; }
+    .施策-grid, .extras-grid, .rev-grid { grid-template-columns: 1fr; }
+    .budget-bar { gap: 16px; }
+  }
+</style>
+
+<div class="wrap">
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-label">田沢湖観光湖畔業者組合 / 2026</div>
+  <div class="hero-title">Tazawako Day &amp; Twilight Project<br>湖畔体験・滞在延長プログラム</div>
+  <div class="hero-sub">遊泳場を起点に、昼の回遊性と夕暮れの魅力を最大化する総合施策</div>
+  <div class="hero-tags">
+    <span class="tag tag-day">☀ DAY — 湖畔回遊</span>
+    <span class="tag tag-twi">◐ TWILIGHT — 滞在延長</span>
+    <span class="tag tag-info">📷 SNS・インスタ</span>
+    <span class="tag tag-info">🎵 音楽・体験</span>
+    <span class="tag tag-info">💰 収益強化</span>
+  </div>
+</div>
+
+<!-- BUDGET SUMMARY BAR -->
+<div class="budget-bar">
+  <div class="bstat">
+    <div class="bstat-val">150万円</div>
+    <div class="bstat-lab">初年度予算（2026）</div>
+  </div>
+  <div class="bsep"></div>
+  <div class="bstat">
+    <div class="bstat-val">100万円/年</div>
+    <div class="bstat-lab">翌年以降の年間予算</div>
+  </div>
+  <div class="bsep"></div>
+  <div class="bstat">
+    <div class="bstat-val">2026年7月上旬</div>
+    <div class="bstat-lab">初回納品目標</div>
+  </div>
+  <div class="bsep"></div>
+  <div class="bstat">
+    <div class="bstat-val">7施策</div>
+    <div class="bstat-lab">合計アクション数</div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active-day" id="tab-day"   onclick="switchTab('day')">☀ DAY 施策</div>
+  <div class="tab"            id="tab-twi"   onclick="switchTab('twi')">◐ TWILIGHT 施策</div>
+  <div class="tab"            id="tab-sched" onclick="switchTab('sched')">📅 スケジュール</div>
+  <div class="tab"            id="tab-budget"onclick="switchTab('budget')">💴 予算配分</div>
+  <div class="tab"            id="tab-extra" onclick="switchTab('extra')">＋ SNS・収益</div>
+</div>
+
+<!-- PANEL: DAY -->
+<div class="panel active" id="panel-day">
+  <div class="section-title">現状と目的</div>
+  <div class="status-row">
+    <div class="status-item">
+      <div class="s-label">現状</div>
+      <div class="s-val problem">遊泳場に人が集中 → 湖畔エリアに分散できていない</div>
+    </div>
+    <div class="status-item">
+      <div class="s-label">目的</div>
+      <div class="s-val goal">遊泳場の集客力を活かし、湖畔全体の回遊性を向上させる</div>
+    </div>
+  </div>
+
+  <div class="section-title">施策一覧</div>
+  <div class="施策-grid">
+    <div class="施策-card" data-num="01">
+      <span class="card-badge badge-day">DAY 施策①</span>
+      <div class="card-title">フォトグラファータイアップ<br>「田沢湖絶景フォトポイント」</div>
+      <div class="card-body">
+        たいせい氏・Akari氏と連携。湖畔の絶景スポットにサイン看板を設置。各店舗にポスター掲出、SNS（インスタ）と連動させてUGCを促進。ハッシュタグ統一でバズ拡散を狙う。
+      </div>
+      <div class="card-budget">
+        <span class="card-body">看板製作 + フォトグラファー費 + ポスター印刷</span>
+        <span class="budget-pill">約20万円</span>
+      </div>
+    </div>
+    <div class="施策-card" data-num="02">
+      <span class="card-badge badge-day">DAY 施策②</span>
+      <div class="card-title">案内看板の設置<br>（オススメスポット・組合店舗）</div>
+      <div class="card-body">
+        デジタルパンフレットへ誘導するQRコード付き。遊泳上の注意・ジェットスキー危険行為注意も併記。パンフレット内の広告枠でスポンサー収入も検討。
+      </div>
+      <div class="card-budget">
+        <span class="card-body">看板製作 + デジタルパンフ制作</span>
+        <span class="budget-pill">約15万円</span>
+      </div>
+    </div>
+
+    <!-- Brushup additions -->
+    <div class="施策-card" data-num="＋">
+      <span class="card-badge badge-day">DAY ブラッシュアップ案</span>
+      <div class="card-title">スタンプラリー型 湖畔めぐり</div>
+      <div class="card-body">
+        フォトポイントと組合店舗をつなぐデジタルスタンプラリー（LINE公式 or QRスタンプ）を導入。全スポット制覇で飲食割引クーポン進呈。回遊データも取得可能。
+      </div>
+      <div class="card-budget">
+        <span class="card-body">システム導入 or 紙スタンプカード印刷</span>
+        <span class="budget-pill">約5万円〜</span>
+      </div>
+    </div>
+    <div class="施策-card" data-num="＋">
+      <span class="card-badge badge-day">DAY ブラッシュアップ案</span>
+      <div class="card-title">レンタサイクル・カヤック連携</div>
+      <div class="card-body">
+        湖畔を「移動して楽しむ」体験として、既存レンタル業者と連携し回遊を促進。自転車ルートマップをデジタルパンフレットに掲載することで差別化を図る。
+      </div>
+      <div class="card-budget">
+        <span class="card-body">連携コスト（マップ制作・送客手数料）</span>
+        <span class="budget-pill">約3万円〜</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PANEL: TWILIGHT -->
+<div class="panel" id="panel-twi">
+  <div class="section-title">現状と目的</div>
+  <div class="status-row">
+    <div class="status-item">
+      <div class="s-label">現状</div>
+      <div class="s-val problem">日中に泳ぎ終わると帰宅 → 16〜18時のゴールデンタイムが無人</div>
+    </div>
+    <div class="status-item">
+      <div class="s-label">目的</div>
+      <div class="s-val goal">サンセットの価値を訴求し、湖畔への滞在時間を2〜3時間延長する</div>
+    </div>
+  </div>
+
+  <div class="section-title">施策一覧</div>
+  <div class="施策-grid">
+    <div class="施策-card" data-num="01">
+      <span class="card-badge badge-twi">TWILIGHT 施策①</span>
+      <div class="card-title">簡易ソーラーライト設置<br>（遊泳場エリア）</div>
+      <div class="card-body">
+        暗くなると自動点灯するソーラー式LEDライトを設置。夕暮れ後も安全・おしゃれに過ごせる場を演出。電気工事不要でランニングコスト低。翌年以降も継続使用可能。
+      </div>
+      <div class="card-budget">
+        <span class="card-body">機器購入・設置費</span>
+        <span class="budget-pill">約8万円</span>
+      </div>
+    </div>
+    <div class="施策-card" data-num="02">
+      <span class="card-badge badge-twi">TWILIGHT 施策②</span>
+      <div class="card-title">日の入り時刻掲示板<br>（本日の日の入り〇〇時〇〇分）</div>
+      <div class="card-body">
+        シンプルな黒板 or デジタルサイネージで「本日の日の入り 17:32」と毎日更新。サンセットを「見逃せない体験」として意識づける。スタッフ更新 or API自動表示。
+      </div>
+      <div class="card-budget">
+        <span class="card-body">サイネージ or 黒板看板製作</span>
+        <span class="budget-pill">約5万円</span>
+      </div>
+    </div>
+    <div class="施策-card" data-num="03">
+      <span class="card-badge badge-twi">TWILIGHT 施策③</span>
+      <div class="card-title">夕方BGM放送<br>DJ StaRo × DJ SHINTARO</div>
+      <div class="card-body">
+        17:00〜日の入り後30分、湖畔スピーカーからメロウなBGMを放送。「田沢湖畔でしか聴けない」限定セットリストで特別感を演出。DJとのコラボでSNS発信力も活用。
+      </div>
+      <div class="card-budget">
+        <span class="card-body">スピーカー設備 + DJフィー（初年度）</span>
+        <span class="budget-pill">約20万円</span>
+      </div>
+    </div>
+    <div class="施策-card" data-num="＋">
+      <span class="card-badge badge-twi">TWILIGHT ブラッシュアップ案</span>
+      <div class="card-title">サンセットドリンクメニュー<br>（時限クーポン）</div>
+      <div class="card-body">
+        16:00〜18:00限定の「Twilight Drink」を組合店舗と共同企画。デジタルパンフ内クーポンで来店促進。「日が沈む前に飲みたい」という行動変容を狙う。
+      </div>
+      <div class="card-budget">
+        <span class="card-body">クーポン制作 + メニュー共同開発費</span>
+        <span class="budget-pill">約2万円〜</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PANEL: SCHEDULE -->
+<div class="panel" id="panel-sched">
+  <div class="section-title">実装スケジュール（2026年）</div>
+  <div class="sched-wrap">
+    <table class="sched">
+      <thead>
+        <tr>
+          <th style="text-align:left;width:160px;">施策</th>
+          <th>4月</th>
+          <th>5月</th>
+          <th>6月前半</th>
+          <th>6月後半</th>
+          <th>7月前半<br><span class="milestone">★納品</span></th>
+          <th>7月〜</th>
+          <th>通年</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="row-label">【企画】最終確認・業者選定</td>
+          <td><div class="bar bar-day">進行</div></td>
+          <td></td><td></td><td></td><td></td><td></td><td></td>
+        </tr>
+        <tr>
+          <td class="row-label">【DAY①】看板・ポスター制作</td>
+          <td></td>
+          <td><div class="bar bar-day">発注</div></td>
+          <td><div class="bar bar-day">制作</div></td>
+          <td><div class="bar bar-day">納品</div></td>
+          <td></td><td></td><td></td>
+        </tr>
+        <tr>
+          <td class="row-label">【DAY②】案内看板・パンフ制作</td>
+          <td></td>
+          <td><div class="bar bar-day">企画</div></td>
+          <td><div class="bar bar-day">デザイン</div></td>
+          <td><div class="bar bar-day">印刷</div></td>
+          <td><div class="bar bar-day">設置</div></td>
+          <td></td><td></td>
+        </tr>
+        <tr>
+          <td class="row-label">【TWI①】ソーラーライト</td>
+          <td></td>
+          <td><div class="bar bar-twi">選定</div></td>
+          <td><div class="bar bar-twi">発注</div></td>
+          <td></td>
+          <td><div class="bar bar-twi">設置</div></td>
+          <td></td><td></td>
+        </tr>
+        <tr>
+          <td class="row-label">【TWI②】日の入り掲示板</td>
+          <td></td>
+          <td></td>
+          <td><div class="bar bar-twi">発注</div></td>
+          <td><div class="bar bar-twi">制作</div></td>
+          <td><div class="bar bar-twi">設置</div></td>
+          <td></td><td></td>
+        </tr>
+        <tr>
+          <td class="row-label">【TWI③】BGMスピーカー設備</td>
+          <td></td>
+          <td><div class="bar bar-twi">選定</div></td>
+          <td><div class="bar bar-twi">発注</div></td>
+          <td><div class="bar bar-twi">設置</div></td>
+          <td><div class="bar bar-twi">テスト</div></td>
+          <td></td><td></td>
+        </tr>
+        <tr>
+          <td class="row-label">【SNS】インスタ立ち上げ</td>
+          <td><div class="bar bar-sns">構築</div></td>
+          <td><div class="bar bar-sns">試験投稿</div></td>
+          <td><div class="bar bar-sns">本格運用</div></td>
+          <td></td><td></td><td></td>
+          <td><div class="bar bar-sns">継続</div></td>
+        </tr>
+        <tr>
+          <td class="row-label">【SNS】アンバサダー契約</td>
+          <td><div class="bar bar-sns">交渉</div></td>
+          <td><div class="bar bar-sns">契約</div></td>
+          <td></td><td></td><td></td><td></td>
+          <td><div class="bar bar-sns">継続</div></td>
+        </tr>
+        <tr>
+          <td class="row-label">【収益】新規収益施策検討</td>
+          <td><div class="bar bar-rev">調査</div></td>
+          <td><div class="bar bar-rev">企画</div></td>
+          <td></td><td></td><td></td>
+          <td><div class="bar bar-rev">試験導入</div></td>
+          <td><div class="bar bar-rev">本格化</div></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div style="font-size:11px;color:var(--text-muted);margin-top:8px;">
+    ★ 7月前半（第2週）を最終目標納品日に設定。各施策とも2週間の予備期間を見込んでいます。
+  </div>
+</div>
+
+<!-- PANEL: BUDGET -->
+<div class="panel" id="panel-budget">
+  <div class="section-title">初年度予算配分（総額150万円）</div>
+  <div class="budget-breakdown" id="blist"></div>
+
+  <div class="section-title" style="margin-top:24px;">翌年以降（100万円/年）の想定配分</div>
+  <div class="budget-breakdown" id="blist2"></div>
+
+  <div style="margin-top:20px;padding:14px 16px;border:1px solid var(--border);border-radius:8px;font-size:12px;color:var(--text-muted);background:rgba(7,26,46,0.4);">
+    <span style="color:var(--gold)">📌 注記：</span>　スポンサー広告収入（デジタルパンフ枠）が獲得できた場合、その分を翌年の施策拡張（スタンプラリーシステム、追加スピーカー等）に充当することを推奨します。
+  </div>
+</div>
+
+<!-- PANEL: EXTRAS -->
+<div class="panel" id="panel-extra">
+  <div class="section-title">SNS・インスタグラム戦略</div>
+  <div class="extras-grid">
+    <div class="extra-card">
+      <div class="extra-title">組合公式インスタ 開設</div>
+      <div class="extra-body">
+        <span class="bullet">▸</span>DAY・TWILIGHTの施策情報を定期発信<br>
+        <span class="bullet">▸</span>湖畔の景色・イベント情報をメインコンテンツに<br>
+        <span class="bullet">▸</span>統一ハッシュタグ（例：#田沢湖サンセット）でUGCを促進<br>
+        <span class="bullet">▸</span>各施設のクーポン情報もストーリーズ活用
+      </div>
+    </div>
+    <div class="extra-card">
+      <div class="extra-title">アンバサダー5名との契約</div>
+      <div class="extra-body">
+        <span class="bullet">▸</span>県内クリエイター5名程度と年間アンバサダー契約<br>
+        <span class="bullet">▸</span>月2〜4回の投稿義務（季節ごとに田沢湖を撮影）<br>
+        <span class="bullet">▸</span>フォトポイントへの誘導で質の高いUGCを量産<br>
+        <span class="bullet">▸</span>報酬はキャッシュ + 店舗クーポン等の組み合わせで
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title" style="margin-top:28px;">収益強化アイデア（新規）</div>
+  <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">
+    既存収益（会費・レンタル・ドリンク・シャワー）に加え、以下の収益源を検討：
+  </div>
+  <div class="rev-grid">
+    <div class="rev-card">
+      <div class="rev-card-title">パンフ内広告スポンサー</div>
+      地元飲食店・観光施設から広告料を徴収。QRコードで来店誘導できる実用性が高く売りやすい。
+    </div>
+    <div class="rev-card">
+      <div class="rev-card-title">Twilightドリンク＆フード</div>
+      16〜18時限定で組合メンバーが出店するキッチンカー・屋台を誘致。場代収入＋来客数増で相乗効果。
+    </div>
+    <div class="rev-card">
+      <div class="rev-card-title">フォトポイント 撮影券販売</div>
+      プロカメラマン（アンバサダー）による「田沢湖記念撮影サービス」を土日祝に実施。1組3,000円〜。
+    </div>
+    <div class="rev-card">
+      <div class="rev-card-title">体験プログラム 有料化</div>
+      DJイベントをシーズン中1〜2回、有料イベント（入場料500〜1,000円）にグレードアップ。ブランド化。
+    </div>
+    <div class="rev-card">
+      <div class="rev-card-title">グッズ販売</div>
+      田沢湖オリジナルトートバッグ・手ぬぐい等を遊泳場売店で販売。アンバサダー写真を使用したデザイン。
+    </div>
+    <div class="rev-card">
+      <div class="rev-card-title">データ活用・補助金申請</div>
+      スタンプラリーや来客データを可視化し、観光庁・県の補助金申請に活用。予算の外部獲得を目指す。
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer-bar">
+  <div class="footer-note">田沢湖観光湖畔業者組合 — Tazawako Day &amp; Twilight Project 企画書 v1.0 — 2026.03</div>
+  <div class="footer-badge">初年度合計 150万円</div>
+</div>
+
+</div><!-- .wrap -->
+
+<script>
+function switchTab(id) {
+  document.querySelectorAll('.tab').forEach(t => t.className = 'tab');
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+
+  const activeClass = (id==='day'||id==='twi') ? 'tab active-'+id : 'tab active-day';
+  document.getElementById('tab-'+id).className =
+    id==='twi' ? 'tab active-twi' :
+    id==='sched'||id==='budget'||id==='extra' ? 'tab active-day' :
+    'tab active-day';
+
+  document.getElementById('tab-day').classList.remove('active-day','active-twi');
+  document.getElementById('tab-twi').classList.remove('active-day','active-twi');
+  document.getElementById('tab-sched').classList.remove('active-day','active-twi');
+  document.getElementById('tab-budget').classList.remove('active-day','active-twi');
+  document.getElementById('tab-extra').classList.remove('active-day','active-twi');
+
+  document.getElementById('tab-'+id).classList.add(id==='twi' ? 'active-twi' : 'active-day');
+  document.getElementById('panel-'+id).classList.add('active');
+}
+
+// Budget bars
+const items1 = [
+  { label:'【DAY①】看板・ポスター・フォトグラファー', amt:20, color:'rgba(91,154,191,0.5)', border:'rgba(91,154,191,0.7)' },
+  { label:'【DAY②】案内看板・デジタルパンフ制作', amt:15, color:'rgba(91,154,191,0.4)', border:'rgba(91,154,191,0.6)' },
+  { label:'【DAY＋】スタンプラリー・連携施策', amt:8, color:'rgba(91,154,191,0.3)', border:'rgba(91,154,191,0.5)' },
+  { label:'【TWI①】ソーラーライト設置', amt:8, color:'rgba(212,168,83,0.45)', border:'rgba(212,168,83,0.7)' },
+  { label:'【TWI②】日の入り掲示板', amt:5, color:'rgba(212,168,83,0.4)', border:'rgba(212,168,83,0.6)' },
+  { label:'【TWI③】BGMスピーカー設備＋DJ費', amt:20, color:'rgba(212,168,83,0.5)', border:'rgba(212,168,83,0.7)' },
+  { label:'【SNS】インスタ立ち上げ・初期コンテンツ', amt:15, color:'rgba(129,178,154,0.4)', border:'rgba(129,178,154,0.6)' },
+  { label:'【SNS】アンバサダー5名契約（年間）', amt:25, color:'rgba(129,178,154,0.5)', border:'rgba(129,178,154,0.7)' },
+  { label:'【収益】新規施策トライアル（グッズ等）', amt:10, color:'rgba(196,122,74,0.4)', border:'rgba(196,122,74,0.6)' },
+  { label:'予備費（追加発注・イレギュラー対応）', amt:24, color:'rgba(154,176,196,0.3)', border:'rgba(154,176,196,0.5)' },
+];
+const items2 = [
+  { label:'【DAY①②】看板メンテ・パンフ更新', amt:15, color:'rgba(91,154,191,0.4)', border:'rgba(91,154,191,0.6)' },
+  { label:'【TWI③】DJ費・BGM更新', amt:15, color:'rgba(212,168,83,0.45)', border:'rgba(212,168,83,0.7)' },
+  { label:'【SNS】アンバサダー継続契約', amt:20, color:'rgba(129,178,154,0.5)', border:'rgba(129,178,154,0.7)' },
+  { label:'【新規】スタンプラリー・体験強化', amt:25, color:'rgba(196,122,74,0.45)', border:'rgba(196,122,74,0.6)' },
+  { label:'SNSコンテンツ制作・広告', amt:15, color:'rgba(129,178,154,0.35)', border:'rgba(129,178,154,0.5)' },
+  { label:'予備・機材更新費', amt:10, color:'rgba(154,176,196,0.3)', border:'rgba(154,176,196,0.5)' },
+];
+
+function renderBudgetList(id, items, total) {
+  const el = document.getElementById(id);
+  items.forEach(item => {
+    const pct = Math.round(item.amt / total * 100);
+    const barW = Math.round(item.amt / total * 100);
+    el.innerHTML += `
+      <div class="b-row">
+        <div class="b-label">${item.label}</div>
+        <div class="b-bar-wrap">
+          <div class="b-bar-fill" style="width:${barW}%;background:${item.color};border:1px solid ${item.border};font-size:10px;color:var(--text-muted);">${pct}%</div>
+        </div>
+        <div class="b-amount">${item.amt}万円</div>
+      </div>`;
+  });
+  el.innerHTML += `<div style="text-align:right;font-size:12px;color:var(--gold);border-top:1px solid var(--border);padding-top:8px;margin-top:4px;">合計 ${total}万円</div>`;
+}
+renderBudgetList('blist',  items1, 150);
+renderBudgetList('blist2', items2, 100);
+</script>
